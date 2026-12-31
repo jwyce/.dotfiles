@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+# Standalone wrapper for the pure-Blood shot calculator (`tools/shot`).
+# Rebuilds `target/bloodshot-shot` only when missing or older than `tools/shot/*.blood`.
+# Needs no `pkg/`, film build, or GPU.
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "$0")/../../.." && pwd)"
+case "${OSTYPE:-$(uname -s 2>/dev/null || echo unknown)}" in
+  msys*|cygwin*|win32|MINGW*|MSYS*|CYGWIN*) BIN_SUFFIX=".exe" ;;
+  *) BIN_SUFFIX="" ;;
+esac
+
+# shellcheck source=scripts/resolve-blood.sh
+source "$ROOT/scripts/resolve-blood.sh"
+
+BIN="$ROOT/target/bloodshot-shot$BIN_SUFFIX"
+need_build=0
+if [[ ! -x "$BIN" ]]; then
+  need_build=1
+else
+  for f in "$ROOT"/tools/shot/*.blood; do
+    if [[ "$f" -nt "$BIN" ]]; then
+      need_build=1
+      break
+    fi
+  done
+fi
+
+if [[ $need_build -eq 1 ]]; then
+  mkdir -p "$ROOT/target"
+  stage="$(mktemp -d "$ROOT/target/.shot-build.XXXXXX")"
+  trap 'rm -rf "$stage"' EXIT
+  (
+    cd "$ROOT/tools/shot"
+    unset BLOOD_DB
+    "$BLOOD" build shot.main -o "$stage/bloodshot-shot" >&2
+  )
+  built="$stage/bloodshot-shot"
+  [[ -f "$built" ]] || built="$stage/bloodshot-shot$BIN_SUFFIX"
+  mv -f "$built" "$BIN"
+  rm -rf "$stage"
+  trap - EXIT
+fi
+
+exec "$BIN" "$@"

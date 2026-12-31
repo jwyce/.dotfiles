@@ -240,6 +240,16 @@ install_bun() {
     print_success "Bun installed"
 }
 
+install_blood() {
+    print_header "Installing Blood"
+    if command_exists blood || [[ -x "$HOME/.blood/bin/blood" ]]; then
+        print_success "Blood already installed"
+        return 0
+    fi
+    curl -fsSL https://blood-lang.org/install.sh | sh
+    print_success "Blood installed"
+}
+
 install_gh_extensions() {
     print_header "Installing GitHub CLI extensions"
     if ! command_exists gh; then
@@ -281,6 +291,7 @@ cmd_init() {
     install_ocaml
     install_node
     install_bun
+    install_blood
     install_gh_extensions
 
     print_header "Initialization complete! 🎉"
@@ -303,6 +314,12 @@ cmd_update() {
     brew update && brew upgrade
     print_success "Packages updated"
 
+    if command_exists blood || [[ -x "$HOME/.blood/bin/blood" ]]; then
+        print_info "Updating Blood"
+        "${HOME}/.blood/bin/blood" update || blood update
+        print_success "Blood updated"
+    fi
+
     stow_dotfiles
     link_tmux_submodule
 }
@@ -318,6 +335,7 @@ cmd_doctor() {
     command_exists tmux && print_success "Tmux" || { print_error "Tmux not found"; ((++issues)); }
     command_exists node && print_success "Node.js" || print_info "Node.js not found"
     command_exists bun && print_success "Bun" || print_info "Bun not found"
+    (command_exists blood || [[ -x "$HOME/.blood/bin/blood" ]]) && print_success "Blood" || print_info "Blood not found"
     command_exists rustc && print_success "Rust" || print_info "Rust not found"
     command_exists opencode && print_success "OpenCode" || print_info "OpenCode not found"
 

@@ -20,6 +20,7 @@ export RIPGREP_CONFIG_PATH=$CONFIG/ripgrep/config
 export PATH="$LOCAL/bin:$PATH"
 export PATH="$BIN:$PATH"
 export PATH="$BUN_INSTALL/bin:$PATH"
+export PATH="$HOME/.blood/bin:$PATH"
 export PATH="/opt/homebrew/opt/postgresql@18/bin:$PATH"
 export PATH="/opt/homebrew/opt/openjdk@21/bin:$PATH"
 export PATH="$HOME/.local/share/nvim/mason/bin:$PATH"
@@ -44,7 +45,6 @@ alias ....="cd ../../.."
 alias ls='eza --icons'
 alias ps='procs'
 alias lg='lazygit'
-alias ljj='lazyjj'
 alias vim='nvim'
 alias python='python3'
 alias pip='pip3'
@@ -71,9 +71,7 @@ zstyle ':fzf-tab:*' switch-group '<' '>'
 zstyle ':fzf-tab:*' query-string ''
 
 autoload -U compinit && compinit
-export CARAPACE_BRIDGES='zsh,fish,bash,inshellisense'
 zstyle ':completion:*:git:*' group-order 'main commands' 'alias commands' 'external commands'
-source <(carapace _carapace)
 compdef _tmux tmux
 
 [[ -f "$HOME/.local/bin/env" ]] && source "$HOME/.local/bin/env"
